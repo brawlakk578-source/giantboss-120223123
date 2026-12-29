@@ -1,40 +1,40 @@
 package net.giantboss;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.Level;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
 
-public class MegaZombieEntity extends ZombieEntity {
-    private final ServerBossBar bossBar;
+public class MegaZombieEntity extends Zombie {
+    private final ServerBossEvent bossEvent;
 
-    public MegaZombieEntity(EntityType<? extends ZombieEntity> entityType, World world) {
-        super(entityType, world);
-        this.bossBar = new ServerBossBar(
-                Text.literal("Мега-Зомби"),
-                BossBar.Color.RED,
-                BossBar.Style.PROGRESS
+    public MegaZombieEntity(EntityType<? extends Zombie> entityType, Level level) {
+        super(entityType, level);
+        this.bossEvent = new ServerBossEvent(
+                Component.literal("Мега-Зомби"),
+                BossEvent.BossBarColor.RED,
+                BossEvent.BossBarOverlay.PROGRESS
         );
-        this.bossBar.setDarkenSky(false);
-        this.experiencePoints = 100;
+        this.bossEvent.setDarkenScreen(false);
+        this.xpReward = 100;
     }
 
-    public static DefaultAttributeContainer.Builder createMegaZombieAttributes() {
-        return ZombieEntity.createZombieAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 300.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.42)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 14.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 64.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.8);
+    public static AttributeSupplier.Builder createMegaZombieAttributes() {
+        return Zombie.createAttributes()
+                .add(Attributes.MAX_HEALTH, 300.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.42)
+                .add(Attributes.ATTACK_DAMAGE, 14.0)
+                .add(Attributes.FOLLOW_RANGE, 64.0)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
     }
 
     @Override
-    protected boolean burnsInDaylight() {
+    protected boolean isSunSensitive() {
         return false;
     }
 
@@ -44,20 +44,20 @@ public class MegaZombieEntity extends ZombieEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
-        this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
     }
 
     @Override
-    public void onStartedTrackingBy(ServerPlayerEntity player) {
-        super.onStartedTrackingBy(player);
-        this.bossBar.addPlayer(player);
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        this.bossEvent.addPlayer(player);
     }
 
     @Override
-    public void onStoppedTrackingBy(ServerPlayerEntity player) {
-        super.onStoppedTrackingBy(player);
-        this.bossBar.removePlayer(player);
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bossEvent.removePlayer(player);
     }
 }
