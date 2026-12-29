@@ -17,7 +17,7 @@ public class GiantBossMod implements ModInitializer {
 
     public static final EntityType<MegaZombieEntity> MEGA_ZOMBIE = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
-            Identifier.fromNamespaceAndPath(MOD_ID, "mega_zombie"),
+            new ResourceLocation(MOD_ID, "mega_zombie"),
             EntityType.Builder.of(MegaZombieEntity::new, MobCategory.MONSTER)
                     .sized(3.6f, 12.0f)
                     .build("mega_zombie")
@@ -25,7 +25,7 @@ public class GiantBossMod implements ModInitializer {
 
     public static final Item MEGA_ZOMBIE_SPAWN_EGG = Registry.register(
             BuiltInRegistries.ITEM,
-            Identifier.fromNamespaceAndPath(MOD_ID, "mega_zombie_spawn_egg"),
+            new ResourceLocation(MOD_ID, "mega_zombie_spawn_egg"),
             new SpawnEggItem(MEGA_ZOMBIE, 0x1E4D2B, 0x9B111E, new Item.Properties())
     );
 
